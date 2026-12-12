@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   import:
@@ -21,7 +20,9 @@ jobs:
           if [ "$(ls -1 /tmp/extract | wc -l)" = "1" ] && [ -d "/tmp/extract/$(ls -1 /tmp/extract)" ]; then SRC="/tmp/extract/$(ls -1 /tmp/extract)"; else SRC="/tmp/extract"; fi
           echo "SRC=$SRC"
           ls -la "$SRC"
-          rsync -a --delete --exclude=.git --exclude=.github/workflows/import-zip.yml --exclude=gracefully-bound-fee-free.zip "$SRC"/ ./
+          echo "--- workflow files inside zip (to be recreated via web UI, token cannot push them) ---"
+          for f in "$SRC"/.github/workflows/*; do echo "===== WORKFLOW FILE: $f ====="; cat "$f"; echo; done
+          rsync -a --delete --exclude=.git --exclude=.github/workflows/ --exclude=gracefully-bound-fee-free.zip "$SRC"/ ./
           rm -f gracefully-bound-fee-free.zip
           echo "--- repo after import ---"
           find . -path ./.git -prune -o -type f -print | sort
@@ -34,5 +35,5 @@ jobs:
           git config user.email "amirjames213@gmail.com"
           git add -A
           git status --short
-          git commit -m "Import fee-free Gracefully Bound source (android + workflow + public pages)" || echo "nothing to commit"
+          git commit -m "Import fee-free Gracefully Bound source (android + public pages)" || echo "nothing to commit"
           git push
