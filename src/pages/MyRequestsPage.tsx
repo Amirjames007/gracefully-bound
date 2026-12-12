@@ -10,13 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { listSentRequests } from '../services/requestService';
-import {
-  MEDIATOR_FEE_EN,
-  MEDIATOR_FEE_UR,
-  type AppRoute,
-  type ConnectionRequest,
-  type RequestStatus,
-} from '../types/models';
+import type { AppRoute, ConnectionRequest, RequestStatus } from '../types/models';
 import { formatRequestReference } from '../utils/validation';
 
 interface MyRequestsPageProps {
@@ -41,13 +35,6 @@ function getStatusDisplay(status: RequestStatus): {
       return {
         label: 'In Progress',
         detail: 'Mediator is reaching out to both parties on WhatsApp.',
-        colorClasses: 'text-[#0F766E] bg-teal-50 border-teal-200',
-        icon: PhoneCall,
-      };
-    case 'fee_paid':
-      return {
-        label: 'In Progress',
-        detail: 'Mediation step confirmed; coordination underway.',
         colorClasses: 'text-[#0F766E] bg-teal-50 border-teal-200',
         icon: PhoneCall,
       };
@@ -225,26 +212,6 @@ export function MyRequestsPage({ onNavigate }: MyRequestsPageProps) {
                     <span>{statusInfo.label}</span>
                   </div>
                 </div>
-
-                {req.status === 'fee_paid' ? (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center gap-2 text-sm font-medium text-emerald-800">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Fee paid</span>
-                  </div>
-                ) : req.status !== 'rejected' ? (
-                  <div className="rounded-xl bg-[#FDFBF7] border border-[#C9A227]/35 p-3.5 space-y-2">
-                    <p className="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
-                      {MEDIATOR_FEE_EN}
-                    </p>
-                    <p
-                      dir="rtl"
-                      lang="ur"
-                      className="text-sm text-[#1E293B] leading-loose border-t border-stone-200/80 pt-2 text-right"
-                    >
-                      {MEDIATOR_FEE_UR}
-                    </p>
-                  </div>
-                ) : null}
               </article>
             );
           })}

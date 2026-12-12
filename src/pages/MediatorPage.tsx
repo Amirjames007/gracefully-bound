@@ -24,8 +24,6 @@ import { mediatorListShareStats } from '../services/shareService';
 import {
   FIELD_LIMITS,
   MARITAL_STATUS_OPTIONS,
-  MEDIATOR_FEE_EN,
-  MEDIATOR_FEE_UR,
   type AppRoute,
   type ConnectionRequest,
   type MaritalStatus,
@@ -48,7 +46,6 @@ type MediatorTab = 'requests' | 'profiles' | 'shares' | 'reports';
 const REQUEST_STATUS_OPTIONS: { value: RequestStatus; label: string }[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'contacted', label: 'Contacted' },
-  { value: 'fee_paid', label: 'Fee Paid' },
   { value: 'connected', label: 'Connected' },
   { value: 'rejected', label: 'Rejected' },
 ];
@@ -503,26 +500,6 @@ export function MediatorPage({ onNavigate }: MediatorPageProps) {
                   </span>
                 </div>
 
-                {req.status === 'fee_paid' ? (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center gap-2 text-sm font-medium text-emerald-800">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Fee paid</span>
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-[#FDFBF7] border border-[#C9A227]/35 p-3.5 space-y-2">
-                    <p className="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
-                      {MEDIATOR_FEE_EN}
-                    </p>
-                    <p
-                      dir="rtl"
-                      lang="ur"
-                      className="text-sm text-[#1E293B] leading-loose border-t border-stone-200/80 pt-2 text-right"
-                    >
-                      {MEDIATOR_FEE_UR}
-                    </p>
-                  </div>
-                )}
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="rounded-xl bg-[#FDFBF7] border border-stone-200 p-4 space-y-3">
                     <div>
@@ -625,7 +602,7 @@ export function MediatorPage({ onNavigate }: MediatorPageProps) {
                       onChange={(e) =>
                         setDraftNotes((prev) => ({ ...prev, [req.requestId]: e.target.value }))
                       }
-                      placeholder="Call outcome, fee verification notes, follow-up date..."
+                      placeholder="Call outcome, follow-up date..."
                       className="w-full min-h-[44px] rounded-xl border border-stone-300 bg-white px-3.5 text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30 focus:border-[#0F766E]"
                     />
                   </div>

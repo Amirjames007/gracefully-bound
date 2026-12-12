@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gracefully Bound</string>
+    <string name="title_activity_main">Gracefully Bound</string>
+    <string name="package_name">org.gracefullybound.app</string>
+    <string name="custom_url_scheme">org.gracefullybound.app</string>
+</resources>

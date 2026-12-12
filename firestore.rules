@@ -106,7 +106,7 @@ service cloud.firestore {
       && isValidId(data.receiverUid)
       && data.receiverName is string && data.receiverName.size() >= 2 && data.receiverName.size() <= 80
       && data.receiverCity is string && data.receiverCity.size() >= 2 && data.receiverCity.size() <= 60
-      && data.status in ['pending', 'contacted', 'fee_paid', 'connected', 'rejected']
+      && data.status in ['pending', 'contacted', 'connected', 'rejected']
       && data.mediatorNotes is string && data.mediatorNotes.size() <= 500
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;

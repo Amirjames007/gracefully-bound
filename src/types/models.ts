@@ -3,23 +3,18 @@ import type { Timestamp } from 'firebase/firestore';
 export type Gender = 'Male' | 'Female';
 export type MaritalStatus = 'Never Married' | 'Divorced' | 'Widowed' | 'Separated';
 export type ProfileStatus = 'active' | 'pending_review' | 'suspended';
-export type RequestStatus = 'pending' | 'contacted' | 'fee_paid' | 'connected' | 'rejected';
+export type RequestStatus = 'pending' | 'contacted' | 'connected' | 'rejected';
 export type MediatorRole = 'mediator';
 export type ReportStatus = 'open' | 'reviewed' | 'actioned';
 
 export const APP_NAME = 'Christian Marriage';
 export const PROJECT_NAME = 'Gracefully Bound';
-export const DELETE_ACCOUNT_URL = 'https://gracefullybound.app/account-deletion';
+export const DELETE_ACCOUNT_URL = 'https://gracefully-bound.web.app/account-deletion';
 
 // Google AdMob feature flag & official Google test unit IDs only
 export const ADS_ENABLED = true;
 export const ADMOB_TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111';
 export const ADMOB_TEST_INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/1033173712';
-
-export const MEDIATOR_FEE_EN =
-  'Mediator service fee: Rs 1,000 for facilitating contact between the two parties. The mediator will contact you on WhatsApp.';
-export const MEDIATOR_FEE_UR =
-  'میڈی ایٹر سروس فیس: دونوں فریقین کے درمیان رابطہ کروانے کی فیس 1,000 روپے ہے۔ میڈی ایٹر آپ سے واٹس ایپ پر رابطہ کرے گا۔';
 
 export const HEIGHT_OPTIONS = [
   "4'10\"", "4'11\"",

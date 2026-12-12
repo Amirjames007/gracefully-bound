@@ -68,7 +68,7 @@
         "receiverUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "receiverName": { "type": "string", "minLength": 2, "maxLength": 80 },
         "receiverCity": { "type": "string", "minLength": 2, "maxLength": 60 },
-        "status": { "type": "string", "enum": ["pending", "contacted", "fee_paid", "connected", "rejected"] },
+        "status": { "type": "string", "enum": ["pending", "contacted", "connected", "rejected"] },
         "mediatorNotes": { "type": "string", "maxLength": 500 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }

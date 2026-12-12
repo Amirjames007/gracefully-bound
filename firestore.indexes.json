@@ -1,0 +1,1 @@
+{"fieldOverrides":[],"indexes":[{"collectionGroup":"users","fields":[{"fieldPath":"profileStatus","order":"ASCENDING"},{"fieldPath":"gender","order":"ASCENDING"}],"queryScope":"COLLECTION"}]}

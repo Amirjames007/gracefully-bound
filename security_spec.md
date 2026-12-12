@@ -19,7 +19,7 @@
 5. **Self-Privilege Escalation (Profile Status)**: Suspended user updates own `/users/{uid}` setting `profileStatus: 'active'` -> Denied because `incoming().profileStatus == existing().profileStatus`.
 6. **Duplicate Connection Request**: Sender calls `create` on `/connection_requests/{senderUid}_{receiverUid}` a second time -> Denied.
 7. **Sender Forgery on Request**: Attacker creates `/connection_requests/{victimUid}_{targetUid}` with `senderUid: victimUid` -> Denied.
-8. **State Shortcutting on Request**: Sender creates request with `status: 'connected'` or `status: 'fee_paid'` -> Denied.
+8. **State Shortcutting on Request**: Sender creates request with `status: 'connected'` -> Denied.
 9. **Mediator Notes Tampering**: Sender updates `/connection_requests/{id}` to modify `status` or `mediatorNotes` -> Denied.
 10. **Forged Share Click / Double Attribution**: Visitor creates `share_clicks` with pre-filled `signedUpUid` or updates `signedUpUid` twice -> Denied.
 11. **Snooping Other User's Share Stats**: Signed-in user calls `get /share_links/otherUid` or `list /share_clicks` without `sharerUid == auth.uid` -> Denied.

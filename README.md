@@ -7,7 +7,7 @@ A private, text-only, mobile-first Christian marriage matchmaking web applicatio
 - **Text-Only Profiles & Opposite-Gender Feed**: No photos, no avatars, no public chat, and no direct contact sharing inside the app. The feed queries and displays active opposite-gender profiles only; members may update their gender inside My Profile on the same account and the feed immediately updates.
 - **PII Isolation**: WhatsApp numbers are stored exclusively in `users/{uid}/private/contact` and are never included in `users/{uid}` or `connection_requests`.
 - **Mediator-Only Introductions**: All connection requests go through verified community mediators (`mediators/{uid}`), who contact both parties respectfully via WhatsApp (`https://wa.me/...`).
-- **Mediator Fee Notice (Message Only)**: Displays the Rs 1,000 mediator service fee notice in both English and Urdu after sending a request, in My Requests, and in the Mediator Panel (switching to "Fee paid" when status is updated to `fee_paid`). No in-app payment flow is included.
+- **Free Community App**: No fee, no payment, no paid service — mediator introduction is free for now.
 - **Share & Referral Tracking**: Each member gets a unique `?ref=<shareCode>` link stored in `share_links/{uid}`, with clicks and verified signups recorded in `share_clicks` and `users/{uid}.referredBy`.
 - **Google AdMob Test Placeholders**: Controlled by `ADS_ENABLED` in `src/types/models.ts` and `src/components/AdMobPlaceholders.tsx`, using Google's official test unit IDs only—banner (`ca-app-pub-3940256099942544/6300978111`) inline on the Match Feed after every 5th card and at the bottom of Home, and interstitial (`ca-app-pub-3940256099942544/1033173712`) only after a Connect action (never on first load, login, profile form, or Mediator Panel).
 - **Deterministic Duplicate Prevention**: Connection requests use `{senderUid}_{receiverUid}` as the document ID, enforced in both client logic and `firestore.rules`.
@@ -74,6 +74,18 @@ Mediator access is verified strictly by the existence of a `mediators/{uid}` doc
    - `createdAt`: timestamp (current server time)
 
 ---
+
+## Firebase project — WRONG-PROJECT FALLBACK WARNING
+`src/services/firebase.ts` uses `VITE_FIREBASE_*` env vars first, but falls back to
+`firebase-applet-config.json` when they are missing. That file still points to the
+AI Studio project `capable-tensor-p224x` (database
+`ai-studio-gracefullyboundp-3a963fb0-ec5e-4aa5-b8ae-c7a843bb4685`), NOT to
+`gracefully-bound`. Any build without the `gracefully-bound` env vars silently
+connects to the wrong project. The file was deliberately NOT deleted: removing it
+breaks the build (firebase.ts imports it), so the fix is procedural — always build
+with the `gracefully-bound` env vars set (see `.env.example`), and the GitHub
+Actions workflow fails the build if `VITE_FIREBASE_PROJECT_ID` is not set.
+Do NOT ship an APK/AAB built without those secrets.
 
 ## Local Development & Production Build
 

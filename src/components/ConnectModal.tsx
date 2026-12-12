@@ -1,5 +1,5 @@
 import { CheckCircle2, ShieldCheck, X } from 'lucide-react';
-import { MEDIATOR_FEE_EN, MEDIATOR_FEE_UR, type UserProfile } from '../types/models';
+import type { UserProfile } from '../types/models';
 import { getDisplayFirstName } from '../utils/validation';
 
 interface ConnectModalProps {
@@ -76,20 +76,6 @@ export function ConnectModal({
               Your connection request has been logged for our community mediator. You can track its
               status anytime under <strong>My Requests</strong>.
             </p>
-
-            {/* Mediator Fee Message (English & Urdu — message only, no payment flow) */}
-            <div className="rounded-xl bg-[#FDFBF7] border border-[#C9A227]/40 p-4 space-y-3">
-              <p className="text-sm font-medium text-[#1E293B] leading-relaxed">
-                {MEDIATOR_FEE_EN}
-              </p>
-              <p
-                dir="rtl"
-                lang="ur"
-                className="text-base font-medium text-[#1E293B] leading-loose border-t border-stone-200 pt-2.5 text-right"
-              >
-                {MEDIATOR_FEE_UR}
-              </p>
-            </div>
 
             <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
               <button
