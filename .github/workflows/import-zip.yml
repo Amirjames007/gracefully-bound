@@ -1,0 +1,37 @@
+name: Import fee-free zip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip and replace contents
+        run: |
+          set -e
+          unzip -q gracefully-bound-fee-free.zip -d /tmp/extract
+          echo "--- zip top level ---"
+          ls -la /tmp/extract
+          if [ "$(ls -1 /tmp/extract | wc -l)" = "1" ] && [ -d "/tmp/extract/$(ls -1 /tmp/extract)" ]; then SRC="/tmp/extract/$(ls -1 /tmp/extract)"; else SRC="/tmp/extract"; fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          rsync -a --delete --exclude=.git --exclude=.github/workflows/import-zip.yml --exclude=gracefully-bound-fee-free.zip "$SRC"/ ./
+          rm -f gracefully-bound-fee-free.zip
+          echo "--- repo after import ---"
+          find . -path ./.git -prune -o -type f -print | sort
+          echo "--- fee check ---"
+          grep -Rni -E "Rs ?1,?000" --exclude-dir=.git . || echo "no Rs 1000 fee text found"
+          grep -Rni "Pakistan" --exclude-dir=.git . || echo "no Pakistan word found"
+      - name: Commit imported files
+        run: |
+          git config user.name "Amirjames007"
+          git config user.email "amirjames213@gmail.com"
+          git add -A
+          git status --short
+          git commit -m "Import fee-free Gracefully Bound source (android + workflow + public pages)" || echo "nothing to commit"
+          git push
