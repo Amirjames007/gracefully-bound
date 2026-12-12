@@ -1,0 +1,391 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isMediator() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/mediators/$(request.auth.uid)) ||
+        (request.auth.token.email == 'amirjms23@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidHeight(h) {
+      return h in [
+        "4'10\"", "4'11\"",
+        "5'0\"", "5'1\"", "5'2\"", "5'3\"", "5'4\"", "5'5\"", "5'6\"", "5'7\"", "5'8\"", "5'9\"", "5'10\"", "5'11\"",
+        "6'0\"", "6'1\"", "6'2\"", "6'3\"", "6'4\"", "6'5\"", "6'6\"", "6'7\"", "6'8\""
+      ];
+    }
+
+    function isValidShareCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 16 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'fullName', 'gender', 'age', 'height',
+        'education', 'city', 'occupation', 'maritalStatus',
+        'caste', 'aboutMe', 'profileStatus', 'referredBy', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'fullName', 'gender', 'age', 'height',
+        'education', 'city', 'occupation', 'maritalStatus',
+        'caste', 'aboutMe', 'profileStatus', 'referredBy', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80
+      && data.gender in ['Male', 'Female']
+      && data.age is int && data.age >= 18 && data.age <= 80
+      && isValidHeight(data.height)
+      && data.education is string && data.education.size() >= 2 && data.education.size() <= 100
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 60
+      && data.occupation is string && data.occupation.size() >= 2 && data.occupation.size() <= 100
+      && data.maritalStatus in ['Never Married', 'Divorced', 'Widowed', 'Separated']
+      && data.caste is string && data.caste.size() >= 1 && data.caste.size() <= 60
+      && data.aboutMe is string && data.aboutMe.size() >= 10 && data.aboutMe.size() <= 300
+      && data.profileStatus in ['active', 'pending_review', 'suspended']
+      && data.referredBy is string && data.referredBy.size() <= 128
+      && (data.referredBy == '' || (isValidId(data.referredBy) && data.referredBy != data.uid))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data) {
+      return data.keys().hasAll(['whatsappNumber'])
+      && data.keys().hasOnly(['whatsappNumber'])
+      && data.whatsappNumber is string
+      && data.whatsappNumber.size() == 13
+      && data.whatsappNumber.matches('^\\+923[0-9]{9}$');
+    }
+
+    function isValidConnectionRequest(data) {
+      return data.keys().hasAll([
+        'requestId', 'senderUid', 'senderName', 'senderCity',
+        'receiverUid', 'receiverName', 'receiverCity',
+        'status', 'mediatorNotes', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'requestId', 'senderUid', 'senderName', 'senderCity',
+        'receiverUid', 'receiverName', 'receiverCity',
+        'status', 'mediatorNotes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.requestId)
+      && isValidId(data.senderUid)
+      && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 80
+      && data.senderCity is string && data.senderCity.size() >= 2 && data.senderCity.size() <= 60
+      && isValidId(data.receiverUid)
+      && data.receiverName is string && data.receiverName.size() >= 2 && data.receiverName.size() <= 80
+      && data.receiverCity is string && data.receiverCity.size() >= 2 && data.receiverCity.size() <= 60
+      && data.status in ['pending', 'contacted', 'fee_paid', 'connected', 'rejected']
+      && data.mediatorNotes is string && data.mediatorNotes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidShareLink(data) {
+      return data.keys().hasAll(['uid', 'shareCode', 'totalClicks', 'totalSignups', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['uid', 'shareCode', 'totalClicks', 'totalSignups', 'createdAt', 'updatedAt'])
+      && isValidId(data.uid)
+      && isValidShareCode(data.shareCode)
+      && data.totalClicks is int && data.totalClicks >= 0 && data.totalClicks <= 1000000
+      && data.totalSignups is int && data.totalSignups >= 0 && data.totalSignups <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidShareClick(data) {
+      return data.keys().hasAll(['clickId', 'shareCode', 'sharerUid', 'clickedAt', 'signedUpUid'])
+      && data.keys().hasOnly(['clickId', 'shareCode', 'sharerUid', 'clickedAt', 'signedUpUid'])
+      && isValidId(data.clickId)
+      && isValidShareCode(data.shareCode)
+      && isValidId(data.sharerUid)
+      && data.clickedAt is timestamp
+      && data.signedUpUid is string && data.signedUpUid.size() <= 128
+      && (data.signedUpUid == '' || isValidId(data.signedUpUid));
+    }
+
+    function isValidMediator(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+      && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+      && isValidId(data.uid)
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+      && data.role == 'mediator'
+      && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['reportId', 'reporterUid', 'reportedUid', 'reason', 'details', 'status', 'createdAt'])
+      && data.keys().hasOnly(['reportId', 'reporterUid', 'reportedUid', 'reason', 'details', 'status', 'createdAt'])
+      && isValidId(data.reportId)
+      && isValidId(data.reporterUid)
+      && isValidId(data.reportedUid)
+      && data.reason is string && data.reason.size() >= 2 && data.reason.size() <= 100
+      && data.details is string && data.details.size() <= 500
+      && data.status in ['open', 'reviewed', 'actioned']
+      && data.createdAt is timestamp;
+    }
+
+    // Users collection (public matchmaking profile only — no WhatsApp number)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        isOwner(userId) || isMediator() || (
+          existing().profileStatus == 'active' &&
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          existing().gender != get(/databases/$(database)/documents/users/$(request.auth.uid)).data.gender
+        )
+      );
+
+      allow list: if isSignedIn() && (
+        isMediator() || (
+          existing().profileStatus == 'active' &&
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          existing().gender != get(/databases/$(database)/documents/users/$(request.auth.uid)).data.gender
+        )
+      );
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().profileStatus == 'active'
+        && (incoming().referredBy == '' || exists(/databases/$(database)/documents/share_links/$(incoming().referredBy)))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().referredBy == existing().referredBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isMediator() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'gender', 'age', 'height', 'education',
+              'city', 'occupation', 'maritalStatus', 'caste',
+              'aboutMe', 'profileStatus', 'updatedAt'
+            ])
+          ) ||
+          (
+            isOwner(userId) &&
+            incoming().profileStatus == existing().profileStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'gender', 'age', 'height', 'education',
+              'city', 'occupation', 'maritalStatus', 'caste',
+              'aboutMe', 'updatedAt'
+            ])
+          )
+        );
+
+      // Only the user themselves can delete their own profile (mediator can never delete another user's account)
+      allow delete: if isSignedIn() && isEmailVerified() && isValidId(userId) && isOwner(userId);
+
+      // Isolated private contact subcollection
+      match /private/{docId} {
+        allow get: if isSignedIn() && isValidId(userId) && docId == 'contact' && (isOwner(userId) || isMediator());
+        allow list: if false;
+        allow create: if isSignedIn() && isEmailVerified() && isValidId(userId) && docId == 'contact'
+          && isOwner(userId)
+          && isValidPrivateContact(incoming());
+        allow update: if isSignedIn() && isEmailVerified() && isValidId(userId) && docId == 'contact'
+          && isOwner(userId)
+          && isValidPrivateContact(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['whatsappNumber']);
+        allow delete: if isSignedIn() && isEmailVerified() && isValidId(userId) && docId == 'contact' && isOwner(userId);
+      }
+    }
+
+    // Mediated connection requests (deterministic ID {senderUid}_{receiverUid} prevents duplicates)
+    match /connection_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (
+        existing().senderUid == request.auth.uid ||
+        existing().receiverUid == request.auth.uid ||
+        isMediator()
+      );
+
+      allow list: if isSignedIn() && (
+        isMediator() ||
+        existing().senderUid == request.auth.uid
+      );
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(requestId)
+        && isValidConnectionRequest(incoming())
+        && incoming().senderUid == request.auth.uid
+        && incoming().receiverUid != request.auth.uid
+        && requestId == (request.auth.uid + '_' + incoming().receiverUid)
+        && incoming().requestId == requestId
+        && incoming().status == 'pending'
+        && incoming().mediatorNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.profileStatus == 'active'
+        && exists(/databases/$(database)/documents/users/$(incoming().receiverUid))
+        && get(/databases/$(database)/documents/users/$(incoming().receiverUid)).data.profileStatus == 'active';
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(requestId)
+        && isMediator()
+        && isValidConnectionRequest(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'mediatorNotes', 'updatedAt'])
+        && incoming().requestId == existing().requestId
+        && incoming().senderUid == existing().senderUid
+        && incoming().senderName == existing().senderName
+        && incoming().senderCity == existing().senderCity
+        && incoming().receiverUid == existing().receiverUid
+        && incoming().receiverName == existing().receiverName
+        && incoming().receiverCity == existing().receiverCity
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isSignedIn() && isEmailVerified() && isValidId(requestId)
+        && existing().senderUid == request.auth.uid;
+    }
+
+    // Share links (one per user; sharer reads/writes own; mediator reads all; single-code lookup limited to 1)
+    match /share_links/{sharerId} {
+      allow get: if isSignedIn() && isValidId(sharerId) && (
+        isOwner(sharerId) || isMediator()
+      );
+
+      allow list: if isMediator() || (
+        isSignedIn() && existing().uid == request.auth.uid
+      ) || (
+        existing().shareCode is string && request.query.limit == 1
+      );
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(sharerId)
+        && isOwner(sharerId)
+        && isValidShareLink(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().totalClicks == 0
+        && incoming().totalSignups == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(sharerId)
+        && isOwner(sharerId)
+        && isValidShareLink(incoming())
+        && incoming().uid == existing().uid
+        && incoming().shareCode == existing().shareCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalClicks', 'totalSignups', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isEmailVerified() && isValidId(sharerId) && isOwner(sharerId);
+    }
+
+    // Share clicks (anyone can create on click; signedUpUid set once by new user; read own/sharer/mediator)
+    match /share_clicks/{clickId} {
+      allow get: if isSignedIn() && isValidId(clickId) && (
+        isMediator() ||
+        existing().sharerUid == request.auth.uid ||
+        existing().signedUpUid == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        isMediator() ||
+        existing().sharerUid == request.auth.uid ||
+        existing().signedUpUid == request.auth.uid
+      );
+
+      allow create: if isValidId(clickId)
+        && isValidShareClick(incoming())
+        && incoming().clickId == clickId
+        && incoming().signedUpUid == ''
+        && incoming().clickedAt == request.time
+        && exists(/databases/$(database)/documents/share_links/$(incoming().sharerUid))
+        && get(/databases/$(database)/documents/share_links/$(incoming().sharerUid)).data.shareCode == incoming().shareCode;
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(clickId)
+        && isValidShareClick(incoming())
+        && existing().signedUpUid == ''
+        && incoming().signedUpUid == request.auth.uid
+        && incoming().sharerUid != request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['signedUpUid'])
+        && incoming().clickId == existing().clickId
+        && incoming().shareCode == existing().shareCode
+        && incoming().sharerUid == existing().sharerUid
+        && incoming().clickedAt == existing().clickedAt;
+
+      allow delete: if isSignedIn() && isEmailVerified() && isValidId(clickId)
+        && existing().sharerUid == request.auth.uid;
+    }
+
+    // Community mediators (read/write mediator-only)
+    match /mediators/{mediatorId} {
+      allow get, list: if isMediator();
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(mediatorId)
+        && isMediator()
+        && isValidMediator(incoming())
+        && incoming().uid == mediatorId
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(mediatorId)
+        && isMediator()
+        && isValidMediator(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isSignedIn() && isEmailVerified() && isValidId(mediatorId) && isMediator();
+    }
+
+    // Safety reports (any verified user can create; mediator-only read/update)
+    match /reports/{reportId} {
+      allow get, list: if isMediator();
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().reportId == reportId
+        && incoming().reporterUid == request.auth.uid
+        && incoming().reportedUid != request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(incoming().reportedUid));
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(reportId)
+        && isMediator()
+        && isValidReport(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().reportId == existing().reportId
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().reportedUid == existing().reportedUid
+        && incoming().reason == existing().reason
+        && incoming().details == existing().details
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if false;
+    }
+  }
+}

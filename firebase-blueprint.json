@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public Christian marriage matchmaking profile. Never contains WhatsApp phone numbers.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "gender": { "type": "string", "enum": ["Male", "Female"] },
+        "age": { "type": "integer", "description": "Age between 18 and 80" },
+        "height": { "type": "string", "minLength": 3, "maxLength": 10 },
+        "education": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "occupation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "maritalStatus": { "type": "string", "enum": ["Never Married", "Divorced", "Widowed", "Separated"] },
+        "caste": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "aboutMe": { "type": "string", "minLength": 10, "maxLength": 300 },
+        "profileStatus": { "type": "string", "enum": ["active", "pending_review", "suspended"] },
+        "referredBy": { "type": "string", "maxLength": 128, "description": "Optional UID of the user whose share link created this account; empty if none." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "gender",
+        "age",
+        "height",
+        "education",
+        "city",
+        "occupation",
+        "maritalStatus",
+        "caste",
+        "aboutMe",
+        "profileStatus",
+        "referredBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateContact": {
+      "title": "PrivateContact",
+      "description": "Isolated PII document holding the user's private WhatsApp number, readable only by the owner and community mediators.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 13,
+          "pattern": "^\\+923[0-9]{9}$",
+          "description": "WhatsApp mobile number in +923XXXXXXXXX format"
+        }
+      },
+      "required": ["whatsappNumber"]
+    },
+    "ConnectionRequest": {
+      "title": "ConnectionRequest",
+      "description": "Mediated connection request from a sender to a receiver. Never stores WhatsApp numbers.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderCity": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "receiverUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiverName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "receiverCity": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["pending", "contacted", "fee_paid", "connected", "rejected"] },
+        "mediatorNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requestId",
+        "senderUid",
+        "senderName",
+        "senderCity",
+        "receiverUid",
+        "receiverName",
+        "receiverCity",
+        "status",
+        "mediatorNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShareLink": {
+      "title": "ShareLink",
+      "description": "Personal referral share link record keyed by sharer UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shareCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "totalClicks": { "type": "integer" },
+        "totalSignups": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "shareCode", "totalClicks", "totalSignups", "createdAt", "updatedAt"]
+    },
+    "ShareClick": {
+      "title": "ShareClick",
+      "description": "Individual referral link click event; signedUpUid is empty until the visitor creates an account.",
+      "type": "object",
+      "properties": {
+        "clickId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shareCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "sharerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clickedAt": { "type": "string", "format": "date-time" },
+        "signedUpUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["clickId", "shareCode", "sharerUid", "clickedAt", "signedUpUid"]
+    },
+    "MediatorRecord": {
+      "title": "MediatorRecord",
+      "description": "Authorized community mediator document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["mediator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User safety report or block notification submitted against another profile.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "details": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "actioned"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "reportedUid", "reason", "details", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public marriage profiles keyed by Firebase Auth UID."
+    },
+    "/users/{uid}/private/contact": {
+      "schema": { "$ref": "#/entities/PrivateContact" },
+      "description": "Isolated private WhatsApp number readable only by the profile owner and verified mediators."
+    },
+    "/connection_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ConnectionRequest" },
+      "description": "Mediated connection requests keyed deterministically as {senderUid}_{receiverUid} to guarantee no duplicates."
+    },
+    "/share_links/{uid}": {
+      "schema": { "$ref": "#/entities/ShareLink" },
+      "description": "One share link record per user storing their unique shareCode and aggregate counts."
+    },
+    "/share_clicks/{clickId}": {
+      "schema": { "$ref": "#/entities/ShareClick" },
+      "description": "Share link click events and signup conversions."
+    },
+    "/mediators/{uid}": {
+      "schema": { "$ref": "#/entities/MediatorRecord" },
+      "description": "Community mediators."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Profile safety reports created by signed-in users and reviewed by mediators."
+    }
+  }
+}

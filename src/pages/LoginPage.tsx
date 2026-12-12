@@ -1,0 +1,52 @@
+import { BrandEmblem } from '../components/Navbar';
+import { useAuth } from '../hooks/useAuth';
+import { APP_NAME, PROJECT_NAME } from '../types/models';
+
+export function LoginPage() {
+  const { signIn, authError } = useAuth();
+
+  return (
+    <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center px-4 py-12">
+      <main className="w-full max-w-sm bg-white rounded-3xl border border-stone-200/90 shadow-sm px-7 py-10 text-center space-y-7">
+        <div className="flex flex-col items-center space-y-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#FDFBF7] border border-stone-200 flex items-center justify-center">
+            <BrandEmblem className="w-9 h-9" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="font-serif-display text-3xl font-semibold tracking-tight text-[#1E293B]">
+              {APP_NAME}
+            </h1>
+            <p className="text-sm font-medium text-[#0F766E]">{PROJECT_NAME}</p>
+          </div>
+        </div>
+
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Private, mediator-guided Christian matchmaking.
+        </p>
+
+        {authError && (
+          <div
+            role="alert"
+            className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-800 text-left"
+          >
+            {authError}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => void signIn()}
+          className="w-full min-h-[48px] inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-[#0F766E] text-white text-sm font-medium hover:bg-[#115E59] transition-colors shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+        >
+          <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"
+            />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </main>
+    </div>
+  );
+}
