@@ -79,7 +79,6 @@ jobs:
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/release.keystore
 
-      
       - name: Diagnose release keystore
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         env:
