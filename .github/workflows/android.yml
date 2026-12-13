@@ -79,6 +79,17 @@ jobs:
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/release.keystore
 
+      - name: Diagnose release keystore
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keytool -list -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>&1 | grep -i "alias name" || echo "STORE OPEN FAILED"
+          keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" > /dev/null 2>&1 && echo "KEY READ OK" || echo "KEY READ FAILED"
+          
       - name: Build release AAB
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         env:
