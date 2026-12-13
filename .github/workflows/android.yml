@@ -87,6 +87,10 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          ls -l android/release.keystore
+          sha256sum android/release.keystore
+          file android/release.keystore || true
+          keytool -list -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>&1 | head -5
           keytool -list -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>&1 | grep -i "alias name" || echo "STORE OPEN FAILED"
           keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" > /dev/null 2>&1 && echo "KEY READ OK" || echo "KEY READ FAILED"
           
