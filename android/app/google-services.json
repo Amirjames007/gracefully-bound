@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "486133918530",
+    "project_id": "gracefully-bound",
+    "storage_bucket": "gracefully-bound.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:486133918530:android:fb98b4e696cf38acfe36db",
+        "android_client_info": {
+          "package_name": "org.gracefullybound.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "486133918530-9q0b7h5e6fs5l8gi9260p0737eldnfp4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.gracefullybound.app",
+            "certificate_hash": "a46b96b7c61374ef19877068572a48211bd30478"
+          }
+        },
+        {
+          "client_id": "486133918530-j5fhm5tk2ptkljf3dpu0kbfh15ishp12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpmMxVMerhXY0GQfCZNwVl0lBs7M8bddA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "486133918530-j5fhm5tk2ptkljf3dpu0kbfh15ishp12.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
