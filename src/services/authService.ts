@@ -1,6 +1,11 @@
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   deleteUser,
+  GoogleAuthProvider,
+  reauthenticateWithCredential,
   reauthenticateWithPopup,
+  signInWithCredential,
   signInWithPopup,
   signOut,
   type User,
@@ -8,12 +13,29 @@ import {
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
 
+async function getNativeGoogleCredential() {
+  const result = await FirebaseAuthentication.signInWithGoogle();
+  const idToken = result.credential?.idToken;
+  if (!idToken) {
+    throw new Error('Google Sign-In did not return an ID token.');
+  }
+  return GoogleAuthProvider.credential(idToken);
+}
+
 export async function signInWithGoogle(): Promise<User> {
+  if (Capacitor.isNativePlatform()) {
+    const credential = await getNativeGoogleCredential();
+    const userCredential = await signInWithCredential(auth, credential);
+    return userCredential.user;
+  }
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
 }
 
 export async function signOutUser(): Promise<void> {
+  if (Capacitor.isNativePlatform()) {
+    await FirebaseAuthentication.signOut();
+  }
   await signOut(auth);
 }
 
@@ -30,10 +52,23 @@ export async function deleteOwnAccount(): Promise<void> {
   const uid = user.uid;
 
   try {
-    await reauthenticateWithPopup(user, googleProvider);
+    if (Capacitor.isNativePlatform()) {
+      const credential = await getNativeGoogleCredential();
+      await reauthenticateWithCredential(user, credential);
+    } else {
+      await reauthenticateWithPopup(user, googleProvider);
+    }
   } catch (reauthError) {
-    const code = (reauthError as { code?: string })?.code;
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    const rawCode = (reauthError as { code?: unknown })?.code;
+    const code = typeof rawCode === 'string' ? rawCode : String(rawCode ?? '');
+    const rawMessage = (reauthError as { message?: unknown })?.message;
+    const message = typeof rawMessage === 'string' ? rawMessage : '';
+    if (
+      code === 'auth/popup-closed-by-user' ||
+      code === 'auth/cancelled-popup-request' ||
+      (Capacitor.isNativePlatform() &&
+        (code.toLowerCase().includes('cancel') || message.toLowerCase().includes('cancel')))
+    ) {
       throw new Error('Account deletion cancelled. Please confirm with Google Sign-In to proceed.');
     }
     throw reauthError;
