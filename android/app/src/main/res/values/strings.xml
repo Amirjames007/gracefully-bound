@@ -4,4 +4,5 @@
     <string name="title_activity_main">Gracefully Bound</string>
     <string name="package_name">org.gracefullybound.app</string>
     <string name="custom_url_scheme">org.gracefullybound.app</string>
+    <string name="server_client_id">486133918530-j5fhm5tk2ptkljf3dpu0kbfh15ishp12.apps.googleusercontent.com</string>
 </resources>
