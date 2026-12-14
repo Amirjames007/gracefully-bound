@@ -6,10 +6,10 @@ export function LoginPage() {
   const { signIn, authError } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center px-4 py-12">
-      <main className="w-full max-w-sm bg-white rounded-3xl border border-stone-200/90 shadow-sm px-7 py-10 text-center space-y-7">
+    <div className="min-h-screen bg-[#0B4F4A] bg-[radial-gradient(circle_at_top_right,rgba(201,162,39,0.24),transparent_50%),linear-gradient(145deg,#0B4F4A_0%,#0F766E_55%,#115E59_100%)] flex items-center justify-center px-4 py-12">
+      <main className="w-full max-w-sm bg-white rounded-3xl border border-[#C9A227]/30 ring-2 ring-[#C9A227]/45 shadow-[0_24px_60px_-12px_rgba(11,79,74,0.55)] px-7 py-10 text-center space-y-7">
         <div className="flex flex-col items-center space-y-3">
-          <div className="w-14 h-14 rounded-2xl bg-[#FDFBF7] border border-stone-200 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-[#0F766E]/10 border border-[#0F766E]/25 flex items-center justify-center">
             <BrandEmblem className="w-9 h-9" />
           </div>
           <div className="space-y-1">
@@ -36,7 +36,7 @@ export function LoginPage() {
         <button
           type="button"
           onClick={() => void signIn()}
-          className="w-full min-h-[48px] inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-[#0F766E] text-white text-sm font-medium hover:bg-[#115E59] transition-colors shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+          className="w-full min-h-[48px] inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-[#0B4F4A] via-[#0F766E] to-[#115E59] text-white text-sm font-medium hover:brightness-110 transition-all shadow-md shadow-[#0F766E]/30 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
