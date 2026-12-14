@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# @capacitor-firebase/authentication includes optional provider handlers
+# (Facebook and Play Games) whose SDKs are compileOnly / not bundled when unused.
+# Suppress R8 missing-class errors for those unused optional provider SDKs.
+-dontwarn com.facebook.**
+-dontwarn com.google.android.gms.games.**
