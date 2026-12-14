@@ -8,9 +8,18 @@
 
   html {
     font-family: var(--font-sans);
-    background-color: #FDFBF7;
+    background-color: #F7F3EA;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(15, 118, 110, 0.14) 0px, transparent 52%),
+      radial-gradient(at 100% 0%, rgba(201, 162, 39, 0.16) 0px, transparent 48%);
+    background-attachment: fixed;
     color: #1E293B;
     scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: #0F766E;
+    color: #FFFFFF;
   }
 
   h1, h2, h3, .font-serif-display {

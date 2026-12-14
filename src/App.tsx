@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { BrandEmblem, Navbar } from './components/Navbar';
@@ -19,6 +21,8 @@ function AppShell() {
   const [route, setRoute] = useState<AppRoute>('home');
   const { authReady, user, profile, profileLoading, isMediator, signIn, signOut } = useAuth();
   const resolvedUidRef = useRef<string | null>(null);
+  const routeRef = useRef<AppRoute>('home');
+  const routeHistoryRef = useRef<AppRoute[]>([]);
 
   useEffect(() => {
     void recordShareClickFromUrl();
@@ -29,24 +33,63 @@ function AppShell() {
     if (!authReady) return;
     if (!user) {
       resolvedUidRef.current = null;
+      routeHistoryRef.current = [];
+      routeRef.current = 'home';
       setRoute('home');
       return;
     }
     if (profileLoading) return;
     if (resolvedUidRef.current !== user.uid) {
+      const initialRoute: AppRoute = profile ? 'home' : 'profile';
       resolvedUidRef.current = user.uid;
-      setRoute(profile ? 'home' : 'profile');
+      routeHistoryRef.current = [];
+      routeRef.current = initialRoute;
+      setRoute(initialRoute);
     }
   }, [authReady, user, profile, profileLoading]);
 
   const handleNavigate = (next: AppRoute) => {
-    setRoute(next);
+    if (next !== routeRef.current) {
+      routeHistoryRef.current.push(routeRef.current);
+      routeRef.current = next;
+      setRoute(next);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const goBack = useCallback(() => {
+    const history = routeHistoryRef.current;
+    if (history.length > 0) {
+      const previous = history.pop()!;
+      routeRef.current = previous;
+      setRoute(previous);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (routeRef.current !== 'home') {
+      routeRef.current = 'home';
+      setRoute('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (Capacitor.isNativePlatform()) {
+      void CapacitorApp.exitApp();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const listenerPromise = CapacitorApp.addListener('backButton', () => {
+      goBack();
+    });
+    return () => {
+      void listenerPromise.then((handle) => handle.remove());
+    };
+  }, [goBack]);
+
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FDFBF7] flex flex-col items-center justify-center gap-3 p-6">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center gap-3 p-6">
         <BrandEmblem className="w-10 h-10 animate-pulse" />
         <p className="text-sm text-slate-600">Loading...</p>
       </div>
@@ -60,7 +103,7 @@ function AppShell() {
 
   if (profileLoading && resolvedUidRef.current !== user.uid) {
     return (
-      <div className="min-h-screen bg-[#FDFBF7] flex flex-col items-center justify-center gap-3 p-6">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center gap-3 p-6">
         <BrandEmblem className="w-10 h-10 animate-pulse" />
         <p className="text-sm text-slate-600">Opening your account...</p>
       </div>
@@ -68,10 +111,12 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E293B]">
+    <div className="min-h-screen flex flex-col bg-transparent text-[#1E293B]">
       <Navbar
         currentRoute={route}
         onNavigate={handleNavigate}
+        canGoBack={route !== 'home'}
+        onBack={goBack}
         isSignedIn={Boolean(user)}
         isMediator={isMediator}
         onSignIn={() => void signIn()}
@@ -89,8 +134,8 @@ function AppShell() {
         {route === 'terms' && <TermsPage onNavigate={handleNavigate} />}
       </main>
 
-      <footer className="border-t border-stone-200/80 bg-white/70 py-5 pb-20 md:pb-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <footer className="border-t border-[#0F766E]/15 bg-[#F7F3EA]/85 backdrop-blur-sm py-5 pb-20 md:pb-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
           <p>
             <strong className="font-medium text-[#1E293B]">{APP_NAME}</strong> · {PROJECT_NAME}
           </p>
@@ -98,14 +143,14 @@ function AppShell() {
             <button
               type="button"
               onClick={() => handleNavigate('privacy')}
-              className="hover:text-[#0F766E] underline underline-offset-4 cursor-pointer min-h-[36px]"
+              className="text-[#0F766E] hover:text-[#0B4F4A] underline underline-offset-4 cursor-pointer min-h-[36px]"
             >
               Privacy Policy
             </button>
             <button
               type="button"
               onClick={() => handleNavigate('terms')}
-              className="hover:text-[#0F766E] underline underline-offset-4 cursor-pointer min-h-[36px]"
+              className="text-[#0F766E] hover:text-[#0B4F4A] underline underline-offset-4 cursor-pointer min-h-[36px]"
             >
               Terms of Service
             </button>
